@@ -16,4 +16,33 @@ export type Parameters = Record<string, InputValue>
 export type Role = 'operator' | 'reviewer' | 'reader'
 export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+
+export type ScoreFile = { kind?: 'rehearsal-score'; version?: 1; source: string; exportedAt?: string; loadedAt?: string; base?: Item[]; records: Item[] }
+export type ScoreCandidate = { source: string; value: InputValue }
+export type PendingField = { itemId: string; itemName: string; field: string; label: string; base?: InputValue; candidates: ScoreCandidate[] }
+export type DecisionScope = 'run' | 'final'
+export type Decision = {
+  itemId: string
+  itemName: string
+  field: string
+  action: 'follow' | 'skip'
+  scope: DecisionScope
+  value?: string | number
+  source?: string
+  at: string
+}
+export type MergeOutcome = { items: Item[]; pending: PendingField[]; ignored: LateChange[] }
+export type LateChange = { itemId: string; itemName: string; field: string; label: string; locked: string | number; candidates: ScoreCandidate[] }
+export type RunCue = { id: string; name: string; beat: number; status: 'follow' | 'skip' | 'pending'; provisional?: boolean; detail: string }
+
+export type State = {
+  items: Item[]
+  runs: Snapshot[]
+  handoffs: Handoff[]
+  role: Role
+  scores: ScoreFile[]
+  decisions: Decision[]
+  pending: PendingField[]
+  baseline: Item[]
+  ignored: LateChange[]
+}

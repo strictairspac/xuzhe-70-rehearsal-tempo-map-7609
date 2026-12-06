@@ -3,12 +3,25 @@ import type { State } from './types'
 
 const key = meta.slug + ':workspace:v1'
 
+function valid(item: unknown): item is State {
+  if (!item || typeof item !== 'object') return false
+  const data = item as State
+  return Array.isArray(data.items) && Array.isArray(data.runs) && Array.isArray(data.handoffs) &&
+    ['operator', 'reviewer', 'reader'].includes(data.role)
+}
+
 export function readState(): State | undefined {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? 'null')
-    if (!data || !Array.isArray(data.items) || !Array.isArray(data.runs) || !Array.isArray(data.handoffs)) return
-    if (!['operator', 'reviewer', 'reader'].includes(data.role)) return
-    return data
+    if (!valid(data)) return
+    return {
+      ...data,
+      scores: Array.isArray(data.scores) ? data.scores : [],
+      decisions: Array.isArray(data.decisions) ? data.decisions : [],
+      pending: Array.isArray(data.pending) ? data.pending : [],
+      baseline: Array.isArray(data.baseline) ? data.baseline : [],
+      ignored: Array.isArray(data.ignored) ? data.ignored : [],
+    }
   } catch {
     return undefined
   }
